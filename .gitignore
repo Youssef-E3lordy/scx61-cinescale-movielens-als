@@ -1,0 +1,23 @@
+# Full-size datasets: fetched with data/download.sh, never committed
+data/ml-100k/
+data/ml-1m/
+data/ml-10m/
+data/ml-latest/
+data/*.zip
+data/*.dat
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Benchmark scratch
+benchmarks/.work/
+docs/_build/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

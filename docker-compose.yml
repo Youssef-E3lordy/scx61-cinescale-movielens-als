@@ -1,0 +1,57 @@
+# 3-node Spark cluster: one master, two workers.
+# The same image runs all three; only the entry command changes.
+services:
+  spark-master:
+    build: .
+    image: cinescale/spark:3.5.3
+    container_name: cinescale-master
+    hostname: spark-master
+    command: >
+      bash -lc "/usr/local/lib/python3.11/site-packages/pyspark/bin/spark-class
+      org.apache.spark.deploy.master.Master --host spark-master --port 7077 --webui-port 8080"
+    ports:
+      - "8080:8080"
+      - "7077:7077"
+      - "4040:4040"
+    volumes:
+      - ./data:/opt/cinescale/data
+      - ./benchmarks:/opt/cinescale/benchmarks
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/ >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  spark-worker-1:
+    build: .
+    image: cinescale/spark:3.5.3
+    container_name: cinescale-worker-1
+    hostname: spark-worker-1
+    depends_on:
+      spark-master:
+        condition: service_healthy
+    command: >
+      bash -lc "/usr/local/lib/python3.11/site-packages/pyspark/bin/spark-class
+      org.apache.spark.deploy.worker.Worker spark://spark-master:7077 --webui-port 8081"
+    ports:
+      - "8081:8081"
+    volumes:
+      - ./data:/opt/cinescale/data
+      - ./benchmarks:/opt/cinescale/benchmarks
+
+  spark-worker-2:
+    build: .
+    image: cinescale/spark:3.5.3
+    container_name: cinescale-worker-2
+    hostname: spark-worker-2
+    depends_on:
+      spark-master:
+        condition: service_healthy
+    command: >
+      bash -lc "/usr/local/lib/python3.11/site-packages/pyspark/bin/spark-class
+      org.apache.spark.deploy.worker.Worker spark://spark-master:7077 --webui-port 8082"
+    ports:
+      - "8082:8082"
+    volumes:
+      - ./data:/opt/cinescale/data
+      - ./benchmarks:/opt/cinescale/benchmarks

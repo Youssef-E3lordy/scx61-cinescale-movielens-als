@@ -1,0 +1,13 @@
+CineScale serial ALS
+  ratings file : data/sample/ratings.csv
+  ratings      : 100000 (80000 train / 20000 test)
+  users/items  : 943 / 1682
+  factors      : 10
+  iterations   : 15
+  reg          : 0.5
+  mean rating  : 3.529
+  seed         : 42
+  train time   : 0.883 s
+  test RMSE    : 1.0381
+  baseline RMSE: 1.1285 (global mean = 3.529)
+  beats baseline: yes
